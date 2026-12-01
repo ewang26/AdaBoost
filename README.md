@@ -5,6 +5,7 @@ Rudin, Schapire, and Daubechies’s COLT 2012 open problem.
 
 - **[arXiv:2604.07055](https://arxiv.org/abs/2604.07055)** — Paper
 - **[certificate/](certificate/)** — Exact-arithmetic certificates
+- **[Lean certificate](lean/AdaBoost/Main.lean)** — Complete formal proof. [Build instructions](lean/README.md)
 
 ## Running the certificate
 
