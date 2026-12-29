@@ -9,3 +9,12 @@ rev = "v4.35.0"
 
 [[lean_lib]]
 name = "AdaBoost"
+
+[[input_dir]]
+name = "minimumData"
+path = "Minimum/data"
+
+[[lean_lib]]
+name = "Minimum"
+needs = ["minimumData"]
+moreLeanArgs = ["-s65536"]

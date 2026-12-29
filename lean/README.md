@@ -1,13 +1,45 @@
 # Lean formalization of the AdaBoost counterexample
 
-The formalization uses the 2,500-example construction in [arXiv v3](https://arxiv.org/abs/2604.07055v3). Compile it from this directory with Lean 4.35.0 and the pinned Mathlib dependency.
+Both proofs use Lean 4.35.0 and the pinned Mathlib dependency. From this directory, fetch the cache and build either target.
 
 ```sh
 lake exe cache get
-lake build
+lake build                   # Product construction (arXiv v3)
+lake build Minimum           # Seven examples and the matching lower bound
 ```
 
-## Main results
+## Why the weights do not cycle
+
+On the [seven-row matrix](Minimum/SevenMatrix.lean), the weights of rows 2
+and 6 (numbered from zero) each exceed 2% infinitely often, yet their
+product gets arbitrarily small. This happens from uniform weights
+[however ties are broken](Minimum/SevenMain.lean).
+
+No [finite limiting cycle](Minimum/SevenReturns.lean) allows this. Each
+AdaBoost step leaves every example with at least half its previous weight.
+So if a weight is positive at one phase of the cycle, it must be positive
+at every phase. Both weights would then stay bounded away from zero.
+
+Eventually the chosen columns follow two five-step patterns. Repeating
+either pattern increases one of the two weights by at least half, so the
+patterns must keep switching. A [ratio of weights](Minimum/SevenInvariant.lean)
+defined for each pattern stays constant on repeats and drops by at least
+10% at each switch. At the end of each block, the product is at most
+100 times the current ratio.
+
+The [lower bound](Minimum/GlobalMain.lean) covers every finite sign matrix
+with positive margin and no perfect column. For each matrix with at most
+six rows, one fixed tie order gives convergence to a finite cycle from
+uniform weights. One order suffices because a counterexample must work
+for every tie rule. [Seven remains minimal](Minimum/SevenMinimum.lean)
+if we require margin exactly 1/5, closure under negation, or both.
+
+Run `lake env lean -s65536 Minimum/SevenAudit.lean` to inspect the definitions,
+theorems and axioms. The build checks the [certificate data](Minimum/data/).
+Ten finite checks trust the Lean compiler through `native_decide`. An optional
+[replay](Minimum/SevenShort.lean) rechecks five small cases.
+
+## Product construction ([arXiv v3](https://arxiv.org/abs/2604.07055v3))
 
 [AdaBoost/Main.lean](AdaBoost/Main.lean) states the final results.
 
@@ -16,7 +48,7 @@ lake build
 - `AdaBoost.published_open_product_neighborhood` gives an open neighborhood of the exact product start on the compact matrices. The conclusion applies to positive product probability distributions in that neighborhood.
 - `AdaBoost.published_burst_statistics` and `AdaBoost.published_augmented_burst_statistics` give the irrational limiting winner frequency and the eventual bounds on consecutive wins for the two compact matrices.
 
-## Proof map
+### Proof map
 
 | Part of the paper | Lean files |
 | --- | --- |
